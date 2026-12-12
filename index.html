@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تخته هوشمند Sahar</title>
+<style>
+:root{--ink:#24324a;--muted:#667085;--line:#dce3ed;--paper:#fff;--bg:#f3f6fb;--accent:#5267d8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+header{background:linear-gradient(120deg,#3549a8,#7184e8);color:#fff;padding:22px 16px;text-align:center}
+header h1{margin:0 0 7px;font-size:clamp(22px,4vw,32px)}header p{margin:0;opacity:.9;font-size:14px}
+main{max-width:1100px;margin:18px auto;padding:0 12px 30px}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 3px 14px #2538580a}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.group{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted)}
+button,.filebtn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:10px 13px;min-height:42px;font:inherit;font-size:14px;cursor:pointer}
+button:hover,.filebtn:hover{border-color:var(--accent)}button.active,.primary{background:var(--accent);color:white;border-color:var(--accent)}
+input,select,textarea{font:inherit;border:1px solid var(--line);border-radius:9px;padding:9px;background:#fff;color:var(--ink);max-width:100%}
+input[type=color]{width:48px;height:40px;padding:3px}input[type=range]{width:105px}input[type=number]{width:76px}
+.canvas-wrap{background:#e5eaf2;padding:8px;border-radius:13px;overflow:hidden}
+canvas{display:block;width:100%;height:auto;background:#fff;border-radius:5px;touch-action:none;cursor:crosshair}
+.text-tools{display:grid;grid-template-columns:1fr auto auto auto;gap:8px;align-items:end}
+textarea{width:100%;min-height:76px;resize:vertical}
+.files{font-size:13px;color:var(--muted);overflow-wrap:anywhere}.files div{padding:7px;border-bottom:1px solid var(--line)}
+.note{font-size:12px;color:var(--muted);line-height:1.8}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:12px}
+@media(max-width:600px){.text-tools{grid-template-columns:1fr 1fr}.text-tools textarea{grid-column:1/-1}.toolbar button{flex:1}.panel{padding:11px}}
+</style>
+</head>
+<body>
+<header><h1>🌷 تخته هوشمند Sahar</h1><p>فضای تعاملی برای آموزش، نوشتن و خلاقیت</p></header>
+<main>
+<section class="panel">
+ <div class="toolbar">
+  <button class="active" data-tool="pen">✏️ قلم</button><button data-tool="eraser">🧽 پاک‌کن</button>
+  <button data-tool="line">📏 خط</button><button data-tool="rect">▭ مستطیل</button><button data-tool="circle">◯ دایره</button>
+  <label class="group">رنگ قلم<input id="color" type="color" value="#243b75"></label>
+  <label class="group">ضخامت<input id="size" type="range" min="1" max="24" value="4"></label>
+  <label class="group">پس‌زمینه<select id="background"><option value="#ffffff">سفید</option><option value="#fffbea">کرم</option><option value="#eff6ff">آبی روشن</option><option value="#f0fdf4">سبز روشن</option><option value="#fff1f2">صورتی روشن</option></select></label>
+ </div>
+ <div class="toolbar" style="margin-top:10px">
+  <button id="undo">↶ بازگشت</button><button id="redo">↷ تکرار</button><button id="clear">🗑 پاک‌کردن صفحه</button>
+  <button id="newPage">＋ صفحه تازه</button><button id="save" class="primary">⬇ ذخیره تصویر PNG</button>
+ </div>
+</section>
+<section class="panel">
+ <strong>⌨️ نوشتن و تایپ فارسی</strong>
+ <div class="text-tools" style="margin-top:10px">
+  <textarea id="text" placeholder="متن فارسی را اینجا بنویسید..."></textarea>
+  <label class="group">اندازه<input id="fontSize" type="number" min="12" max="90" value="30"></label>
+  <label class="group">رنگ متن<input id="fontColor" type="color" value="#173b78"></label>
+  <button id="addText" class="primary">افزودن متن به تخته</button>
+ </div>
+ <p class="note">متن با چینش راست‌به‌چپ روی تخته درج می‌شود. برای رفتن به خط بعد، در کادر متن Enter بزنید.</p>
+</section>
+<section class="panel">
+ <strong>🖼️ بارگذاری عکس و فایل</strong>
+ <div class="toolbar" style="margin-top:10px">
+  <label class="filebtn">انتخاب عکس یا فایل<input id="upload" type="file" accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,.txt,.xlsx,.csv" multiple hidden></label>
+  <span class="note">عکس‌ها روی تخته قرار می‌گیرند؛ فایل‌های دیگر در فهرست پیوست‌ها ثبت می‌شوند.</span>
+ </div>
+ <div id="fileList" class="files"></div>
+</section>
+<section class="panel">
+ <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:9px"><strong>🧑‍🏫 تخته کلاس</strong><span id="status" class="note" aria-live="polite">آماده نوشتن</span></div>
+ <div class="canvas-wrap"><canvas id="board" width="1200" height="675" aria-label="تخته سفید تعاملی"></canvas></div>
+ <p class="note">با ماوس یا انگشت روی تخته بکشید. برای افزودن متن از کادر تایپ استفاده کنید. برای افزودن عکس، از بخش بارگذاری کمک بگیرید.</p>
+</section>
+<footer>ساخته‌شده برای کلاس و یادگیری • Sahar</footer>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),canvas=$('board'),ctx=canvas.getContext('2d');
+let tool='pen',drawing=false,start=null,bg='#ffffff',undoStack=[],redoStack=[];
+function status(t){$('status').textContent=t}
+function snapshot(){undoStack.push(canvas.toDataURL('image/png'));if(undoStack.length>30)undoStack.shift();redoStack=[]}
+function restore(data){const im=new Image();im.onload=()=>{ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(im,0,0)};im.src=data}
+function init(){ctx.fillStyle=bg;ctx.fillRect(0,0,canvas.width,canvas.height);undoStack=[];redoStack=[];snapshot()}
+function point(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
+function shape(a,b){ctx.beginPath();if(tool==='line'){ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y)}else if(tool==='rect'){ctx.rect(a.x,a.y,b.x-a.x,b.y-a.y)}else{ctx.ellipse((a.x+b.x)/2,(a.y+b.y)/2,Math.abs(b.x-a.x)/2,Math.abs(b.y-a.y)/2,0,0,Math.PI*2)}ctx.stroke()}
+document.querySelectorAll('[data-tool]').forEach(btn=>btn.addEventListener('click',()=>{tool=btn.dataset.tool;document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b===btn));status('ابزار '+btn.textContent+' انتخاب شد')}));
+canvas.addEventListener('pointerdown',e=>{e.preventDefault();snapshot();drawing=true;start=point(e);canvas.setPointerCapture(e.pointerId);ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=tool==='eraser'?bg:$('color').value;ctx.lineWidth=tool==='eraser'?Math.max(12,Number($('size').value)*3):Number($('size').value);if(tool==='pen'||tool==='eraser'){ctx.beginPath();ctx.moveTo(start.x,start.y)}});
+canvas.addEventListener('pointermove',e=>{if(!drawing)return;const p=point(e);if(tool==='pen'||tool==='eraser'){ctx.lineTo(p.x,p.y);ctx.stroke()}});
+function stop(e){if(!drawing)return;const p=point(e);if(['line','rect','circle'].includes(tool)){ctx.strokeStyle=$('color').value;ctx.lineWidth=Number($('size').value);shape(start,p)}drawing=false;start=null;undoStack[undoStack.length-1]=canvas.toDataURL('image/png');status('تغییر ثبت شد')}
+canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);
+$('undo').onclick=()=>{if(undoStack.length<=1)return;redoStack.push(undoStack.pop());restore(undoStack[undoStack.length-1]);status('یک مرحله بازگشت')};
+$('redo').onclick=()=>{if(!redoStack.length)return;const d=redoStack.pop();undoStack.push(d);restore(d);status('تغییر دوباره انجام شد')};
+$('clear').onclick=()=>{snapshot();init();status('صفحه پاک شد')};
+$('newPage').onclick=()=>{if(confirm('صفحه تازه ساخته شود؟ محتوای فعلی در صفحه ذخیره نمی‌شود؛ اگر لازم است ابتدا تصویر بگیرید.')){bg='#ffffff';$('background').value=bg;init();status('صفحه تازه آماده است')}};
+$('background').onchange=()=>{const old=canvas.toDataURL();snapshot();bg=$('background').value;const im=new Image();im.onload=()=>{ctx.fillStyle=bg;ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(im,0,0);undoStack[undoStack.length-1]=canvas.toDataURL()};im.src=old};
+$('addText').onclick=()=>{const value=$('text').value.trim();if(!value){status('ابتدا متن را بنویسید');return}snapshot();const size=Math.max(12,Math.min(90,Number($('fontSize').value)||30));ctx.fillStyle=$('fontColor').value;ctx.font='bold '+size+'px Tahoma, Arial, sans-serif';ctx.textAlign='right';ctx.textBaseline='top';ctx.direction='rtl';const lines=value.split('\n'),lineHeight=size*1.55;let y=Math.max(25,(canvas.height-lines.length*lineHeight)/2);lines.forEach(line=>{ctx.fillText(line,canvas.width-45,y,canvas.width-90);y+=lineHeight});undoStack[undoStack.length-1]=canvas.toDataURL();status('متن فارسی اضافه شد')};
+$('upload').onchange=e=>{Array.from(e.target.files).forEach(file=>{const row=document.createElement('div');row.textContent='📎 '+file.name+' ('+Math.max(1,Math.round(file.size/1024))+' کیلوبایت)';$('fileList').appendChild(row);if(file.type.startsWith('image/')){const reader=new FileReader();reader.onload=ev=>{const im=new Image();im.onload=()=>{snapshot();const scale=Math.min(900/im.width,540/im.height,1),w=im.width*scale,h=im.height*scale;ctx.drawImage(im,(canvas.width-w)/2,(canvas.height-h)/2,w,h);undoStack[undoStack.length-1]=canvas.toDataURL();status('عکس به تخته اضافه شد')};im.src=ev.target.result};reader.readAsDataURL(file)}});e.target.value=''};
+$('save').onclick=()=>{const a=document.createElement('a');a.download='Sahar-smart-board.png';a.href=canvas.toDataURL('image/png');a.click();status('تصویر تخته ذخیره شد')};
+init();
+})();
+</script>
+</body>
+</html>
